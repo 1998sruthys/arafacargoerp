@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <title>Print View</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+    <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js"></script>
+    <script src="https://ajax.googleapis.com/ajax/libs/jquery/1.11.2/jquery.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/dom-to-image-more@2.8.0/dist/dom-to-image-more.min.js"></script>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/FileSaver.js/2.0.5/FileSaver.min.js"></script>
+
+    <link rel="stylesheet" href="{{asset('assets/css/printview.css')}}">
+
+</head>
+
+<body style="overflow-x: hidden;" >
+<div id="loadingMessage" style="display: none; position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); background: rgba(0, 0, 0, 0.7); color: white; padding: 20px; border-radius: 5px;">
+  Downloading, please wait...
+</div>
+@php
+        $first_loop = true;
+    @endphp
+
+
+    <button id="printButton" onclick="printPDF()">Print</button><br>
+    <button id="printTiff"  >TIFF</button>
+    @foreach ($shipments as $i=>$item)
+<div id="wrapper-{{ $i }}">
+  
+
+    <a href="#" id="btn-Convert-Html2Image" onclick="printTIFF({{$i}})" class="btn btn-info" style="display:none;">TIFF</a>
+
+    <div class=" mt-2 {{ $first_loop == false ? 'printable-invoice' : 'p-3 ' }}" id="html-content-holder{{$i}}"  >
+        <div class="above_main_div" id="myElement{{$i}}" inv_no{{$i}}={{$item->box_name}} style="background-color: #fff !important; display: flex;
+        justify-content: center; " >
+            <div class="main_div " >
+                <div class="row">
+                    <div class="col-5 mt-4 ml-4 header">
+                        <div  style="float:left;">
+                            <img src="{{asset($agency->logo) }}" alt="Bestexpress"  class="img-responsive logo" >
+                        </div><br><br><br><br>
+                            <h6 class="text-uppercase">DIVISION OF {{$agency->name}},
+                                {{$agency->address}},
+                                {{$agency->district}},
+                                PIN:- {{$agency->pincode}}</h6>
+                    </div>
+                    <div class="col-3 d-flex align-items-center" style="justify-content: right !important" >
+                        <h2 class="inv_no">INV NO </h2>
+                    </div>
+                    <div class="col-3 d-flex align-items-center justify-content-center" >
+                        <svg id="barcode{{$loop->index}}"></svg>
+
+                        {{-- <h1 class="inv_no">{{ $shipment->booking_number }} </h1> --}}
+                    </div>
+                </div>
+                <div class="col-12">
+                    <table class="table">
+                        <thead  class="table_head">
+                            <tr>
+                                <th>DATE</th>
+                                <th>REF NO. </th>
+                                <th>PKG</th>
+                                <th>WGHT</th>
+                                <th>ORIGIN</th>
+                                <th>DESTINATION</th>
+                                <th>AWB NO:</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>{{ \Carbon\Carbon::now()->format('d/m/Y') }}</td>
+                                <td>{{ $item->box_name}} </td>
+                                <td>1</td>
+                                <td>{{ round($item->weight, 2) }}</td>
+                                <td>UAE</td>
+                                <td>COK</td>
+                                <td>0</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="row">
+                    <div class="col-12">
+                        <table class="table">
+                            <thead class="table_head head_frm_to">
+                                <tr>
+                                    <th class="col-4 text-center" > FROM ADDRESS</th>
+                                    <th class="col-4 text-center" >TO ADDRESS</th>
+                                    <th class="col-4 text-center" >SERVICE</th>
+                                </tr>
+                            </thead>
+
+                        </table>
+
+                    </div>
+                    <div class="row adress_table" style="margin-left: 3px;">
+                        <div class="col-2 adress_table_first_div" >
+                            <table class="table">
+                                <tbody>
+                                        <tr><td>ADDRESS</td></tr>
+                                        <tr><td>ZIP/ POST CODE</td></tr>
+                                        <tr><td>STATE/ PROVINCE</td></tr>
+                                        <tr><td>COUNTRY</td></tr>
+                                        <tr><td>TEL:</td></tr>
+                                        <tr><td>MOBILE:</td></tr>
+                                        <tr><td> E-MAIL:</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        <div class="col-3 mt-1 adress_table_sec_div" >
+                            <b class="align-items-center justify-content-center shipment-info">
+                                {{ $item->sender_name ? $item->sender_name  : ''}} ,
+                                {{ $item->sender_address ? $item->sender_address : '' }},<br>
+                                {{$item->sender_address ? 'PIN:-'.$item->sender_pin : '' }},
+                                <br> MOB:
+                                {{ $item->sender_mob ? $item->sender_mob : ''}} <br>
+                                ID: {{$item->sender_id_no ? $item->sender_id_no : ''}}
+                                <br>
+                            </b>
+                        </div>
+                        <div class="col-2 adress_table_thrd_div" >
+                            <table class="table">
+                                <tbody>
+                                        <tr><td>ADDRESS</td></tr>
+                                        <tr><td>ZIP/ POST CODE</td></tr>
+                                        <tr><td>STATE/ PROVINCE</td></tr>
+                                        <tr><td>COUNTRY</td></tr>
+                                        <tr><td>TEL:</td></tr>
+                                        <tr><td>MOBILE:</td></tr>
+                                        <tr><td> E-MAIL:</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        <div class="col-3 mt-1 adress_table_frth_div" >
+                            <b class="align-items-center justify-content-center shipment-info">
+                                {{ $item->receiver_name ? $item->receiver_name  : ''}} ,
+                                {{ $item->receiver_address ? $item->receiver_address : '' }},<br>
+                                {{$item->receiver_address ?'PIN:-'. $item->receiver_pin : '' }},
+                                <br> MOB:
+                                {{ $item->receiver_mob ? $item->receiver_mob : ''}} <br>
+                                ID: {{$item->receiver_id_no ? $item->receiver_id_no : ''}}
+
+                                <br>
+                            </b>
+                        </div>
+                        <div class="col-2 adress_table_fifth_div" >
+                            <table class="table" >
+                                <tbody  class="tb_checkbox">
+                                    <tr><td>DOCUMENTS <input type="checkbox" class="ml-3 service_1"></td></tr>
+                                    <tr><td>INSURANCE <input type="checkbox" class="ml-3 service_2"></td></tr>
+                                    <tr><td>EXPRESS<input type="checkbox" class="ml-3 service_3"></td></tr>
+                                    <tr><td>PARCEL<input type="checkbox" class="ml-3 service_4"></td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+                <div class="row">
+                        <div class="col-12 text-center">
+                        <div class="mt-1"><b>PACKING LIST</b></h5>
+                        </div>
+                                </div>
+
+                
+                                <div class="row item_table">
+                    <div class="col-6">
+                        <table class="table text-center pacling_list">
+                            <thead>
+                                <tr>
+                                    <th>SI NO.</th>
+                                    <th>ITEM DESCRIPTION</th>
+                                    <th>QTY</th>
+                                    <th>PRICE($)</th>
+                                    <th class="tot_val_hed_1">TOTAL VALUE</th>
+                                </tr>
+                            </thead>
+                        <tbody>
+
+                            @php
+                            $total_value1 = 0;
+                            $total_item = count($item->packages);
+                            if (gettype($total_item/2) == 'integer') {
+                                $left_count = $total_item/2;
+                                $right_count = $left_count;
+                            }
+                            else {
+                                $left_count = intval($total_item/2) + 1;
+                                $right_count = $total_item - $left_count;
+                            }
+                            $left_data = $item->packages->take($left_count);
+                            $right_data = $item->packages->slice($right_count );
+                        @endphp
+                            @for ($i = 0; $i< $left_count ; $i++)
+                            @php
+                                $items = $left_data[$i];
+                            @endphp
+                            <tr>
+                                <td class="sno">{{$i + 1}}</td>
+                                <td>{{$items->description}}</td>
+                                <td>{{$items->quantity}}</td>
+                                <td>{{number_format($items->unit_price,2)}}</td>
+                                <td class="tot_val_hed_1">{{$items->subtotal}}</td>
+
+                            </tr>
+                            @php
+                            $total_value1 += $items->subtotal
+                            @endphp
+                        @endfor
+
+                        </tbody>
+                        </table>
+                    </div>
+                    <div class="col-6"  style="margin-left: -24px;">
+                        <table class="table text-center pacling_list item_tbl_1" >
+                            <thead >
+                                <tr>
+                                    <th class="sino_hed_2">SI NO.</th>
+                                    <th>ITEM DESCRIPTION</th>
+                                    <th>QTY</th>
+                                    <th>PRICE($)</th>
+                                    <th class="tot_val_hed_2">TOTAL VALUE</th>
+                                </tr>
+                            </thead>
+                        <tbody>
+                            @php
+                                $total_value2 = 0;
+                                $total_item = count($item->packages);
+                                if (gettype($total_item/2) == 'integer') {
+                                    $left_count = $total_item/2;
+                                    $right_count = $left_count;
+                                }
+                                else {
+                                    $left_count = intval($total_item/2) + 1;
+                                    $right_count = $total_item - $left_count;
+                                }
+                                $left_data = $item->packages->take($left_count);
+                                $right_data = $item->packages->slice($right_count );
+
+
+                            @endphp
+                                @for ($i = $left_count; $i< $total_item; $i++)
+                                @php
+                                    $items = $right_data[$i];
+                                @endphp
+                                <tr>
+                                    <td class="sno">{{$i + 1}}</td>
+                                    <td>{{$items->description}}</td>
+                                    <td>{{$items->quantity}}</td>
+                                    <td>{{number_format($items->unit_price,2)}}</td>
+                                    <td class="tot_val_hed_2">{{$items->subtotal}}</td>
+
+                                </tr>
+                                @php
+                                $total_value2 += $items->subtotal
+                                @endphp
+                            @endfor
+
+
+
+                                <tr>
+                                    <td colspan="4" class="text-center"><b>TOTAL CIF VALUE IN USD </b></td>
+                                    <td class="tot_val_hed_2"><b>${{$total_value1 + $total_value2}}</b></td>
+                                </tr>
+                        </tbody>
+                        </table>
+                    </div>
+                </div>
+
+
+
+
+                <div class="row" style="margin-top: -14px;">
+                    <div class="col-12 text-center hr_line_col"  >
+                        <b >Total Values are Customs purpose only, not for commercial purpose REASON : GIFT</b>
+                        <hr style="height: 1px;background-color: black; 0;opacity: inherit; margin:0px !important; ">
+                    </div>
+
+                </div>
+                <div class="row mt-2 footer">
+                    <div class="col-8">
+                        <div class="col-10 ml-4 decl_left">
+                            <p><b>CONSIGNOR DECLARATION AND AUTHORISATION</b></p>
+                            I <b> {{ $item->sender_name ? $item->sender_name  : ''}} , {{ $item->sender_address ? $item->sender_address : '' }}, MOB: {{ $item->sender_mob ? $item->sender_mob : ''}} , ID: {{$item->sender_id_no ? $item->sender_id_no : ''}}</b>
+                            <p>
+                                hereby declare that the Courier gift parcel being sent by me through ARAFA CARGO LLC / DIVISION OF
+                                {{$agency->name}} does not contain any Dangerous / Hazardous goods as per IATA
+                                regulations and does not carry cash/ currency
+                            </p>
+                            <p>
+                                I do here by declare that the goods sending by me include only Bonafide commercial samples prototypes /
+                                documents and bonafide gift articles for personal use which are not subject to any prohibition or restriction on
+                                their import to India.
+                            </p>
+                            <p>
+                                I do here by declare that the particulars of contain are in regulation with the International courier laws of the
+                                land at the consignee point also.
+                            </p>
+                            <p>
+                                I do here by declare that the food items contained in the consignment are within the period of validity
+                                prescribed under low.
+                            </p>
+                            <p>
+                                I do here by appointed and authorize M/s {{$agency->name}} as my authorized courier agent to do the
+                                courier baggage clearance at India on behalf of me.
+                            </p>
+                            <b>SIGNATURE:</b>
+                        </div>
+                    </div>
+                    <div class="col-1 mb-4 d-flex align-items-center justify-content-center " >
+                        <h1 style="padding-right: 30px !important;">POD</h1>
+                    </div>
+                    <div class="col-3 mb-4 " >
+                        <table class="table">
+                            <tr>
+                                <td><p>
+                                    I’the undersigned, on behalf of the above sender/shipper
+                                    acknowledge the receipt of the goods in good condition.
+                                    </p>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>
+                                    <b>RECEIVER’S NAME</b>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>DATE:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; TIME:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; AM / PM:</td>
+                            </tr>
+                            {{-- <tr>
+                                <td>
+                                    <b>SIGNATURE</b>
+                                </td>
+                            </tr> --}}
+                        </table>
+                    </div>
+                    <div class="row"><div class="col-6 pb-1" style="text-align: right;"><b>For ARAFA CARGO LLC</b></div> <div class="col-6" style="text-align: center;"><b>SIGNATURE</b></div></div>
+                </div>
+
+            </div>
+            </div>
+    </div>
+   
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/0.4.1/html2canvas.min.js"></script>
+    <script>
+
+        JsBarcode("#barcode"+"<?php echo $loop->index ?>", "<?php echo $item->box_name ?>",{
+            width: 2,
+            height: 70,
+            fontSize: 30
+        });
+        function printPDF() {
+            // Hide the print button while printing
+            document.getElementById('printButton').style.display = 'none';
+            document.getElementById('printTiff').style.display = 'none';
+
+            // Print the content
+            window.print();
+
+            // Show the print button again after printing is done
+            document.getElementById('printButton').style.display = 'block';
+            document.getElementById('printTiff').style.display = 'block';
+
+        }
+    </script>
+ </div>
+ </div>
+  
+     @php
+        $first_loop = false;
+    @endphp
+
+    @endforeach
+
+ </body>
+ <script src="https://unpkg.com/compressorjs@latest/dist/compressor.min.js"></script>
+ <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+ <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/utif@3.1.0/UTIF.min.js"></script>
+  <script>
+document.getElementById("printTiff").addEventListener("click", () => {
+  // Show the loading message immediately using requestAnimationFrame to ensure UI updates
+  requestAnimationFrame(() => {
+    document.getElementById("loadingMessage").style.display = "block";
+  });
+
+  setTimeout(async () => {
+    const divs = document.querySelectorAll("div[id^='wrapper']:not(.exclude)"); // Select only the necessary divs
+    const zip = new JSZip();
+    const scaleFactor = 1.3;
+    const agency = "<?php echo $agency->name ?>";
+
+    // A4 page dimensions in pixels at 96 DPI
+    const a4Width = 794;  // Width of A4 in pixels
+    const a4Height = 1123; // Height of A4 in pixels
+
+    // Save original styles for resetting later
+    const originalStyles = [];
+
+    let index = 0; // Track the current box index
+    const boxNames = @json($shipments->pluck('box_name'));
+
+    const imagePromises = Array.from(divs).map(async (div, i) => {
+      // Save the original styles of the div
+      originalStyles[i] = {
+        width: div.style.width,
+        height: div.style.height,
+        overflow: div.style.overflow,
+      };
+
+      // Apply A4-specific styles
+      div.style.width = `${a4Width}px`;
+      div.style.height = `${a4Height}px`;
+      div.style.overflow = "hidden";
+
+      const canvas = await html2canvas(div, {
+        scale: scaleFactor,
+        width: a4Width,
+        height: a4Height,
+      });
+
+      const imageDataUrl = canvas.toDataURL("image/tiff"); // Generate TIFF format
+      const imageBlob = await fetch(imageDataUrl).then((res) => res.blob());
+
+      // Use the dynamic box name, or fallback to a default name
+      const boxName = boxNames[index] || `Box-${index + 1}`;
+      zip.file(`${boxName}.tiff`, imageBlob);
+
+      index++;
+    });
+
+    // Wait for all images to be processed
+    await Promise.all(imagePromises);
+
+    // Generate and download the ZIP file
+    const zipBlob = await zip.generateAsync({ type: "blob" });
+    const link = document.createElement("a");
+    link.href = URL.createObjectURL(zipBlob);
+    link.download = `${agency}.zip`;
+    link.click();
+
+    // Reset the styles of the divs to their original state
+    divs.forEach((div, i) => {
+      div.style.width = originalStyles[i].width;
+      div.style.height = originalStyles[i].height;
+      div.style.overflow = originalStyles[i].overflow;
+    });
+
+    // Hide loading message after download starts
+    document.getElementById("loadingMessage").style.display = "none";
+  }, 0);
+});
+
+</script>
+
+</html>
