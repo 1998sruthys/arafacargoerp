@@ -473,6 +473,7 @@ class ShipmentController extends BaseController
     {
         // ini_set('max_execution_time', 120); // 120 seconds
         // set_time_limit(120);
+       // dd($request->all());
         $password = $request->query('password');
         $correctHashedPasskey = hash('sha256', '123456');
         $shipment = Shipments::with('driver','boxes.boxStatuses')->findOrFail($id);
@@ -536,7 +537,8 @@ class ShipmentController extends BaseController
               return [
                  'id' => $box->id,
                  'name' => 'Box ' . ($index + 1),
-                 'weight' => $box->weight ?? optional($box->packages->first())->weight ?? 0
+                // 'weight' => $box->weight ?? optional($box->packages->first())->weight ?? 0
+                 'weight' => $box->weight 
                      ];
             });
           
@@ -989,7 +991,7 @@ class ShipmentController extends BaseController
                                 'receiver_pin'.$j => 'required|numeric|digits:6',
                                
                             ] ,[
-                                'receiver_pin'.$j.'.required' => 'The pin number is required.',
+                               // 'receiver_pin'.$j.'.required' => 'The pin number is required.',
                                 'receiver_pin'.$j.'.numeric' => 'The pin number must be a valid number.',
                                 'receiver_pin'.$j.'.digits' => 'The pin number must be exactly 6 digits.',
                             ]);
@@ -2024,6 +2026,7 @@ class ShipmentController extends BaseController
     }
 
     public function getBoxData(Request $request){
+        
         $boxName = $request->query('box_name');
         $boxData = Boxes::where('box_name', $boxName)->first();
 

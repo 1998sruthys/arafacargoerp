@@ -1574,8 +1574,8 @@ body{
 <script src="https://cdnjs.cloudflare.com/ajax/libs/select2/4.1.0-beta.1/js/select2.min.js"></script>
 <script>  
 // Pass PHP data to JS
-const boxWeights = @json($boxWeights);
-const shipmentId = "{{ $shipment->id }}";
+ const boxWeights = @json($boxWeights);
+ const shipmentId = "{{ $shipment->id }}";
 
 // Open Edit Weights Modal
 $('#editWeightsBtn').on('click', function () {
@@ -2761,7 +2761,7 @@ $("#saveDraft").on('click',function(e){
                         });
                         $("#totalAmt"+i).text(sum);
                         $("#inp_totalAmt"+i).text(sum);
-                        //$(".unit, .qty").trigger("input");
+                       
 
                     })
 
